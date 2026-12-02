@@ -129,17 +129,8 @@ build_rpm_inner_common()
 		    vespaversion=$(cd /src && git tag -l | sed -n -r -e 's,^v([0-9]+\.[0-9]+\.[0-9]+)$,\1,p' | sort -V | tail -1)
 		    ( cd /src && ./dist.sh "$vespaversion" )
 		    ;;
-		rebuild)
-		    # shellcheck disable=SC2086
-		    vespaversion=$(cd ~/rpmbuild/SPECS && echo $package-[0-9]*.spec | sed -n -e 's,^'$package'-\([0-9.]*\)\.spec$,\1,p')
-		    if test -z "$vespaversion"
-		    then
-			echo "Failed to pick up vespa version" 1>&2
-			exit 1
-		    fi
-		    ;;
 	    esac
-	    specname=$package-$vespaversion
+	    specname=$package
 	    ;;
 	*)
 	    case "$mode" in
