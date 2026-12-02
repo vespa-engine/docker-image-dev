@@ -10,7 +10,7 @@ fi
 
 VESPADEV_RPM_SOURCE="${1:-external}"
 
-# Change git reference for a specific version of the vespa.spec file. Use a tag or SHA to allow for reproducible builds.
+# Change git reference for a specific version of the vespa.spec.tmpl file. Use a tag or SHA to allow for reproducible builds.
 : ${GIT_REF:="master"}
 GIT_REPO="https://github.com/vespa-engine/vespa"
 
@@ -58,17 +58,17 @@ dnf -y install \
     time \
     valgrind
 
-# Fetch the RPM spec for vespa
-curl -Lf -O $GIT_REPO/raw/$GIT_REF/dist/vespa.spec
+# Fetch the RPM spec template for vespa
+curl -Lf -O $GIT_REPO/raw/$GIT_REF/dist/vespa.spec.tmpl
 
 # Pick runtime dependencies
 sed -e '/^BuildRequires:/d' \
     -e '/^Requires: %{name}/d' \
-    -e 's/^Requires:/BuildRequires:/' < vespa.spec > vesparun.spec
+    -e 's/^Requires:/BuildRequires:/' < vespa.spec.tmpl > vesparun.spec
 
 # Install vespa build and runtime dependencies
-dnf builddep --nobest -y vespa.spec vesparun.spec
-rm -f vespa.spec vesparun.spec
+dnf builddep --nobest -y --spec vespa.spec.tmpl vesparun.spec
+rm -f vespa.spec.tmpl vesparun.spec
 
 # Install Ruby in build image that is required for running system test in PR jobs for both Vespa and system tests
 dnf -y module enable ruby:3.3

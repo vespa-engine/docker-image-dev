@@ -5,7 +5,7 @@ FROM almalinux:8
 # Java requires proper locale for unicode. Set container=docker to allow systemd in container mode.
 ENV LANG=C.UTF-8 container=docker
 
-# Change git reference for a specific version of the vespa.spec file.
+# Change git reference for a specific version of the vespa.spec.tmpl file.
 # Use a tag or SHA to allow for reproducible builds.
 ARG VESPA_SRC_REF=master
 ENV GIT_REF=$VESPA_SRC_REF
