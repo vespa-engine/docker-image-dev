@@ -83,7 +83,7 @@ should_build_rpm()
 	grpc) return 0;;
 	opentelemetry-cpp) return 0;;
 	jllama) return 0;;
-	datasketches) return 0;;
+	datasketches-cpp) return 0;;
 	icu) is_el8 || is_el9 || is_el10;;
 	re2) return 0;;
 	valgrind) is_el8;;
@@ -143,7 +143,7 @@ build_vespadep_rpms_common()
     consider_build_rpm grpc
     consider_build_rpm opentelemetry-cpp
     consider_build_rpm jllama
-    consider_build_rpm datasketches
+    consider_build_rpm datasketches-cpp
     consider_build_rpm valgrind
     consider_build_rpm xxhash
     consider_build_rpm build-dependencies
