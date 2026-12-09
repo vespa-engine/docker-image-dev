@@ -4,9 +4,13 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-if [[ "${DEBUG:-no}" == "true" ]]; then
+if [ "${DEBUG:-no}" = "true" ]; then
     set -o xtrace
 fi
+
+# Change git reference for a specific version of the vespa.spec.tmpl file. Use a tag or SHA to allow for reproducible builds.
+: ${GIT_REF:="master"}
+GIT_REPO="https://github.com/vespa-engine/vespa"
 
 # Enable and install repositories
 dnf -y install epel-release
@@ -138,14 +142,29 @@ dnf install -y python3-pip
 curl -L -o /usr/local/bin/factory-command "https://raw.githubusercontent.com/vespa-engine/vespa/refs/heads/master/.buildkite/factory-command.sh"
 chmod 755 /usr/local/bin/factory-command
 
+# repo for build dependencies:
+dnf -y config-manager --add-repo=$GIT_REPO/raw/$GIT_REF/dist/vespa-engine.repo
+
+# Fetch the RPM spec template for vespa
+curl -Lf -O $GIT_REPO/raw/$GIT_REF/dist/vespa.spec.tmpl
+
+# Pick runtime dependencies
+sed -e '/^BuildRequires:/d' \
+    -e '/^Requires: %{name}/d' \
+    -e 's/^Requires:/BuildRequires:/' < vespa.spec.tmpl > vesparun.spec
+
+# Install vespa build and runtime dependencies
+dnf builddep --nobest -y --spec vespa.spec.tmpl vesparun.spec
+rm -f vespa.spec.tmpl vesparun.spec
+
 # Cleanup
 dnf clean all --enablerepo='*'
 rm -rf /var/cache/yum
 
 printf '%s\n' \
-       '# for cmake, ccache, protobuf etc:' \
+       '# for protobuf, maven etc:' \
        'export PATH="/opt/vespa-deps/bin:${PATH}"'              >  /etc/profile.d/enable-vespa-deps.sh
 
-printf '%s\n'  "* soft nproc 102400"   "* hard nproc 102400"    > /etc/security/limits.d/99-nproc.conf
+printf '%s\n'  "* soft nproc 50000"    "* hard nproc 50000"     > /etc/security/limits.d/99-nproc.conf
 printf '%s\n'  "* soft core 0"         "* hard core unlimited"  > /etc/security/limits.d/99-coredumps.conf
-printf '%s\n'  "* soft nofile 262144"  "* hard nofile 262144"   > /etc/security/limits.d/99-nofile.conf
+printf '%s\n'  "* soft nofile 50000"   "* hard nofile 50000"    > /etc/security/limits.d/99-nofile.conf
