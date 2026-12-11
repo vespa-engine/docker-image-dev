@@ -3,7 +3,7 @@
 # Docker image for vespa development with debug info for dependencies
 # added.
 
-FROM docker.io/vespaengine/vespa-dev-almalinux-8:latest
+FROM docker.io/vespaengine/vespa-dev-almalinux-8:latest@sha256:93451e81233c572d1a483d12f8dded4a30bdcdb179827b0b2a4d45c563d27b47
 
 RUN dnf debuginfo-install -y \
         --setopt="docker-ce-stable-debuginfo.skip_if_unavailable=true" \
