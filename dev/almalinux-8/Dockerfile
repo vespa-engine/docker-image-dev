@@ -1,6 +1,6 @@
 # Copyright Vespa.ai. Licensed under the terms of the Apache 2.0 license. See LICENSE in the project root.
 
-FROM docker.io/vespaengine/vespa-build-almalinux-8:latest
+FROM docker.io/vespaengine/vespa-build-almalinux-8:latest@sha256:8c6f94b45af6412a6e115bd5a40cf988ff844c9534f35558fd2ef71a886a71a3
 
 # Install sshd, man-db, nice-to-have packages and system test dependencies
 RUN dnf -y install \
